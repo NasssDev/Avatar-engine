@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixar Avatar Engine</title>
+    <style>
+        /* ============================================
+           PIXAR AVATAR ENGINE - STYLES
+           Clean, modern UI with Pixar-inspired colors
+           ============================================ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* Main canvas container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Control Panel */
+        #control-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            max-height: calc(100vh - 40px);
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 24px;
+            z-index: 100;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        #control-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #control-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .panel-subtitle {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 24px;
+        }
+
+        /* Section styling */
+        .section {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Control groups */
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .control-value {
+            font-weight: 500;
+            color: #48dbfb;
+        }
+
+        /* Sliders */
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(72, 219, 251, 0.4);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        /* Color pickers */
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 50px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+        }
+
+        .color-hex {
+            font-family: monospace;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Select dropdowns */
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        select:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        select:focus {
+            border-color: #48dbfb;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(238, 90, 36, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 90, 36, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+            color: white;
+            box-shadow: 0 4px 15px rgba(72, 219, 251, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 219, 251, 0.4);
+        }
+
+        /* Toggle buttons for accessories */
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Loading overlay */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        #loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #48dbfb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Instructions tooltip */
+        #instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #instructions strong {
+            color: #48dbfb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loader"></div>
+        <div class="loading-text">Loading Pixar Avatar Engine...</div>
+    </div>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Control Panel -->
+    <div id="control-panel">
+        <h1 class="panel-title">Avatar Studio</h1>
+        <p class="panel-subtitle">Create your Pixar-style character</p>
+
+        <!-- Face Shape Section -->
+        <div class="section">
+            <h2 class="section-title">Face Shape</h2>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Head Size</span>
+                    <span class="control-value" id="headSize-value">1.0</span>
+                </label>
+                <input type="range" id="headSize" min="0.8" max="1.3" step="0.01" value="1.0">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Jaw Width</span>
+                    <span class="control-value" id="jawWidth-value">0.5</span>
+                </label>
+                <input type="range" id="jawWidth" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Nose Size</span>
+                    <span class="control-value" id="noseSize-value">0.5</span>
+                </label>
+                <input type="range" id="noseSize" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Eye Scale</span>
+                    <span class="control-value" id="eyeScale-value">0.5</span>
+                </label>
+                <input type="range" id="eyeScale" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Mouth Curvature</span>
+                    <span class="control-value" id="mouthCurve-value">0.5</span>
+                </label>
+                <input type="range" id="mouthCurve" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Cheek Puffiness</span>
+                    <span class="control-value" id="cheekPuff-value">0.5</span>
+                </label>
+                <input type="range" id="cheekPuff" min="0" max="1" step="0.01" value="0.5">
+            </div>
+        </div>
+
+        <!-- Colors Section -->
+        <div class="section">
+            <h2 class="section-title">Colors</h2>
+
+            <div class="control-group">
+                <label class="control-label">Skin Tone</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="skinColor" value="#f5c9a6">
+                    <span class="color-hex" id="skinColor-hex">#f5c9a6</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Hair Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="hairColor" value="#4a3728">
+                    <span class="color-hex" id="hairColor-hex">#4a3728</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Eye Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="eyeColor" value="#4a90c2">
+                    <span class="color-hex" id="eyeColor-hex">#4a90c2</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hair Style Section -->
+        <div class="section">
+            <h2 class="section-title">Hair Style</h2>
+            <select id="hairStyle">
+                <option value="short">Short & Clean</option>
+                <option value="medium">Medium Wave</option>
+                <option value="curly">Curly & Full</option>
+                <option value="none">Bald</option>
+            </select>
+        </div>
+
+        <!-- Accessories Section -->
+        <div class="section">
+            <h2 class="section-title">Accessories</h2>
+            <div class="toggle-group">
+                <button class="toggle-btn active" data-accessory="none">None</button>
+                <button class="toggle-btn" data-accessory="glasses">Glasses</button>
+                <button class="toggle-btn" data-accessory="hat">Hat</button>
+                <button class="toggle-btn" data-accessory="both">Both</button>
+            </div>
+        </div>
+
+        <!-- Expression Section -->
+        <div class="section">
+            <h2 class="section-title">Expression</h2>
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Smile</span>
+                    <span class="control-value" id="smile-value">0.3</span>
+                </label>
+                <input type="range" id="smile" min="0" max="1" step="0.01" value="0.3">
+            </div>
+            <div class="control-group">
+                <label class="control-label">
+                    <span>Eyebrow Raise</span>
+                    <span class="control-value" id="eyebrowRaise-value">0.0</span>
+                </label>
+                <input type="range" id="eyebrowRaise" min="0" max="1" step="0.01" value="0.0">
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="section">
+            <button class="btn btn-primary" id="exportBtn">Export as PNG</button>
+            <button class="btn btn-secondary" id="randomizeBtn">Randomize Avatar</button>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div id="instructions">
+        <strong>Controls:</strong> Left-click drag to rotate • Scroll to zoom • Right-click drag to pan
+    </div>
+
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+/**
+ * ============================================
+ * PIXAR AVATAR ENGINE
+ * A full interactive 3D avatar customization system
+ * Built with Three.js - Pixar/Disney inspired style
+ * ============================================
+ */
+
+// ============================================
+// CONFIGURATION & STATE
+// ============================================
+
+const CONFIG = {
+    // Camera settings
+    camera: {
+        fov: 45,
+        near: 0.1,
+        far: 1000,
+        position: { x: 0, y: 0.5, z: 4 }
+    },
+    // Default avatar parameters
+    avatar: {
+        headSize: 1.0,
+        jawWidth: 0.5,
+        noseSize: 0.5,
+        eyeScale: 0.5,
+        mouthCurve: 0.5,
+        cheekPuff: 0.5,
+        smile: 0.3,
+        eyebrowRaise: 0.0,
+        skinColor: '#f5c9a6',
+        hairColor: '#4a3728',
+        eyeColor: '#4a90c2',
+        hairStyle: 'short',
+        accessory: 'none'
+    }
+};
+
+// Current avatar state (mutable)
+const avatarState = { ...CONFIG.avatar };
+
+// Three.js core objects
+let scene, camera, renderer, controls;
+let avatarGroup, headMesh, bodyMesh;
+let leftEye, rightEye, leftPupil, rightPupil;
+let leftEyebrow, rightEyebrow;
+let noseMesh, mouthGroup;
+let hairMeshes = {};
+let glassesMesh, hatMesh;
+let currentHairMesh = null;
+
+// ============================================
+// INITIALIZATION
+// ============================================
+
+/**
+ * Initialize the entire application
+ */
+function init() {
+    setupScene();
+    setupCamera();
+    setupRenderer();
+    setupLighting();
+    setupControls();
+    createAvatar();
+    setupEventListeners();
+    hideLoading();
+    animate();
+}
+
+/**
+ * Create the Three.js scene with background
+ */
+function setupScene() {
+    scene = new THREE.Scene();
+
+    // Create gradient background using a large sphere
+    const bgGeometry = new THREE.SphereGeometry(50, 32, 32);
+    const bgMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+            topColor: { value: new THREE.Color(0x1a1a2e) },
+            bottomColor: { value: new THREE.Color(0x0f3460) }
+        },
+        vertexShader: `
+            varying vec3 vWorldPosition;
+            void main() {
+                vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                vWorldPosition = worldPosition.xyz;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `,
+        fragmentShader: `
+            uniform vec3 topColor;
+            uniform vec3 bottomColor;
+            varying vec3 vWorldPosition;
+            void main() {
+                float h = normalize(vWorldPosition).y;
+                gl_FragColor = vec4(mix(bottomColor, topColor, max(h, 0.0)), 1.0);
+            }
+        `,
+        side: THREE.BackSide
+    });
+    const bgMesh = new THREE.Mesh(bgGeometry, bgMaterial);
+    scene.add(bgMesh);
+}
+
+/**
+ * Configure camera with Pixar-friendly perspective
+ */
+function setupCamera() {
+    const aspect = window.innerWidth / window.innerHeight;
+    camera = new THREE.PerspectiveCamera(
+        CONFIG.camera.fov,
+        aspect,
+        CONFIG.camera.near,
+        CONFIG.camera.far
+    );
+    camera.position.set(
+        CONFIG.camera.position.x,
+        CONFIG.camera.position.y,
+        CONFIG.camera.position.z
+    );
+}
+
+/**
+ * Setup WebGL renderer with high quality settings
+ */
+function setupRenderer() {
+    renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true // Needed for PNG export
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+}
+
+/**
+ * Create Pixar-style three-point lighting setup
+ * Key light + Rim light + Ambient fill
+ */
+function setupLighting() {
+    // Soft ambient fill - provides base illumination
+    const ambientLight = new THREE.AmbientLight(0xfff5eb, 0.4);
+    scene.add(ambientLight);
+
+    // Key light - main light source (warm, soft)
+    const keyLight = new THREE.DirectionalLight(0xffeedd, 1.0);
+    keyLight.position.set(3, 4, 5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 50;
+    keyLight.shadow.radius = 4;
+    scene.add(keyLight);
+
+    // Rim light - creates that Pixar edge glow (cool tone)
+    const rimLight = new THREE.DirectionalLight(0x88ccff, 0.6);
+    rimLight.position.set(-3, 2, -3);
+    scene.add(rimLight);
+
+    // Fill light - softens shadows (subtle)
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+    fillLight.position.set(-2, 0, 4);
+    scene.add(fillLight);
+
+    // Top accent light - adds dimension to hair
+    const topLight = new THREE.DirectionalLight(0xffffee, 0.2);
+    topLight.position.set(0, 5, 0);
+    scene.add(topLight);
+}
+
+/**
+ * Setup orbit controls for camera interaction
+ */
+function setupControls() {
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 2;
+    controls.maxDistance = 10;
+    controls.maxPolarAngle = Math.PI * 0.85;
+    controls.target.set(0, 0.3, 0);
+    controls.update();
+}
+
+// ============================================
+// AVATAR CREATION - PIXAR STYLE
+// ============================================
+
+/**
+ * Create the complete avatar with all components
+ */
+function createAvatar() {
+    avatarGroup = new THREE.Group();
+
+    createBody();
+    createHead();
+    createEyes();
+    createNose();
+    createMouth();
+    createEyebrows();
+    createEars();
+    createAllHairStyles();
+    createAccessories();
+
+    // Position the avatar
+    avatarGroup.position.y = -0.8;
+    scene.add(avatarGroup);
+
+    // Apply initial state
+    updateAvatar();
+}
+
+/**
+ * Create a custom Pixar-style toon material
+ */
+function createToonMaterial(color, options = {}) {
+    const material = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(color),
+        roughness: options.roughness !== undefined ? options.roughness : 0.7,
+        metalness: options.metalness !== undefined ? options.metalness : 0.0,
+        ...options
+    });
+    return material;
+}
+
+/**
+ * Create the body/neck/shoulders
+ */
+function createBody() {
+    // Neck
+    const neckGeometry = new THREE.CylinderGeometry(0.18, 0.22, 0.35, 16);
+    const neckMaterial = createToonMaterial(avatarState.skinColor);
+    const neck = new THREE.Mesh(neckGeometry, neckMaterial);
+    neck.position.y = -0.1;
+    neck.name = 'neck';
+    avatarGroup.add(neck);
+
+    // Shoulders/upper body (simplified torso)
+    const shoulderGeometry = new THREE.SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const shoulderMaterial = createToonMaterial('#5a7fa8'); // Nice blue shirt color
+    bodyMesh = new THREE.Mesh(shoulderGeometry, shoulderMaterial);
+    bodyMesh.scale.set(1, 0.6, 0.7);
+    bodyMesh.position.y = -0.45;
+    bodyMesh.rotation.x = Math.PI;
+    avatarGroup.add(bodyMesh);
+
+    // Collar detail
+    const collarGeometry = new THREE.TorusGeometry(0.2, 0.03, 8, 24);
+    const collarMaterial = createToonMaterial('#4a6f98');
+    const collar = new THREE.Mesh(collarGeometry, collarMaterial);
+    collar.position.y = -0.22;
+    collar.rotation.x = Math.PI * 0.5;
+    avatarGroup.add(collar);
+}
+
+/**
+ * Create the head with Pixar proportions (slightly oversized)
+ */
+function createHead() {
+    // Main head - slightly squashed sphere for that Pixar look
+    const headGeometry = new THREE.SphereGeometry(0.65, 64, 48);
+    const headMaterial = createToonMaterial(avatarState.skinColor, {
+        roughness: 0.6
+    });
+
+    headMesh = new THREE.Mesh(headGeometry, headMaterial);
+    headMesh.scale.set(1, 1.05, 0.95); // Slightly taller, less deep
+    headMesh.position.y = 0.55;
+    headMesh.castShadow = true;
+    headMesh.name = 'head';
+    avatarGroup.add(headMesh);
+
+    // Chin/jaw area (blended sphere for softer look)
+    const chinGeometry = new THREE.SphereGeometry(0.35, 32, 24);
+    const chinMaterial = createToonMaterial(avatarState.skinColor);
+    const chin = new THREE.Mesh(chinGeometry, chinMaterial);
+    chin.scale.set(1, 0.6, 0.8);
+    chin.position.set(0, 0.15, 0.2);
+    chin.name = 'chin';
+    avatarGroup.add(chin);
+}
+
+/**
+ * Create large, expressive Pixar-style eyes
+ */
+function createEyes() {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.name = 'eyes';
+
+    // Eye white (sclera) - large for Pixar look
+    const eyeWhiteGeometry = new THREE.SphereGeometry(0.14, 32, 24);
+    const eyeWhiteMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.1,
+        metalness: 0.0
+    });
+
+    // Left eye
+    leftEye = new THREE.Mesh(eyeWhiteGeometry, eyeWhiteMaterial);
+    leftEye.position.set(-0.18, 0.6, 0.52);
+    leftEye.scale.set(1, 1.1, 0.6);
+    eyeGroup.add(leftEye);
+
+    // Right eye
+    rightEye = new THREE.Mesh(eyeWhiteGeometry, eyeWhiteMaterial.clone());
+    rightEye.position.set(0.18, 0.6, 0.52);
+    rightEye.scale.set(1, 1.1, 0.6);
+    eyeGroup.add(rightEye);
+
+    // Iris + pupil for each eye
+    const irisGeometry = new THREE.CircleGeometry(0.08, 32);
+    const irisMaterial = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(avatarState.eyeColor),
+        roughness: 0.3
+    });
+
+    // Left iris
+    const leftIris = new THREE.Mesh(irisGeometry, irisMaterial);
+    leftIris.position.set(-0.18, 0.6, 0.605);
+    leftIris.name = 'leftIris';
+    eyeGroup.add(leftIris);
+
+    // Right iris
+    const rightIris = new THREE.Mesh(irisGeometry, irisMaterial.clone());
+    rightIris.position.set(0.18, 0.6, 0.605);
+    rightIris.name = 'rightIris';
+    eyeGroup.add(rightIris);
+
+    // Pupils
+    const pupilGeometry = new THREE.CircleGeometry(0.035, 24);
+    const pupilMaterial = new THREE.MeshBasicMaterial({ color: 0x111111 });
+
+    leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+    leftPupil.position.set(-0.18, 0.6, 0.61);
+    eyeGroup.add(leftPupil);
+
+    rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial.clone());
+    rightPupil.position.set(0.18, 0.6, 0.61);
+    eyeGroup.add(rightPupil);
+
+    // Eye highlights (that Pixar sparkle)
+    const highlightGeometry = new THREE.CircleGeometry(0.025, 16);
+    const highlightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    const leftHighlight = new THREE.Mesh(highlightGeometry, highlightMaterial);
+    leftHighlight.position.set(-0.15, 0.63, 0.615);
+    eyeGroup.add(leftHighlight);
+
+    const rightHighlight = new THREE.Mesh(highlightGeometry, highlightMaterial.clone());
+    rightHighlight.position.set(0.21, 0.63, 0.615);
+    eyeGroup.add(rightHighlight);
+
+    // Eyelids (upper) - for expressions
+    const eyelidGeometry = new THREE.SphereGeometry(0.15, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.3);
+    const eyelidMaterial = createToonMaterial(avatarState.skinColor);
+
+    const leftEyelid = new THREE.Mesh(eyelidGeometry, eyelidMaterial);
+    leftEyelid.position.set(-0.18, 0.68, 0.5);
+    leftEyelid.rotation.x = Math.PI * 0.15;
+    leftEyelid.scale.set(1, 0.8, 0.6);
+    leftEyelid.name = 'leftEyelid';
+    eyeGroup.add(leftEyelid);
+
+    const rightEyelid = new THREE.Mesh(eyelidGeometry, eyelidMaterial.clone());
+    rightEyelid.position.set(0.18, 0.68, 0.5);
+    rightEyelid.rotation.x = Math.PI * 0.15;
+    rightEyelid.scale.set(1, 0.8, 0.6);
+    rightEyelid.name = 'rightEyelid';
+    eyeGroup.add(rightEyelid);
+
+    avatarGroup.add(eyeGroup);
+}
+
+/**
+ * Create the nose - soft, rounded Pixar style
+ */
+function createNose() {
+    const noseGroup = new THREE.Group();
+    noseGroup.name = 'noseGroup';
+
+    // Main nose bridge
+    const noseBridgeGeometry = new THREE.SphereGeometry(0.06, 16, 12);
+    const noseMaterial = createToonMaterial(avatarState.skinColor);
+
+    const noseBridge = new THREE.Mesh(noseBridgeGeometry, noseMaterial);
+    noseBridge.scale.set(0.8, 1.5, 1);
+    noseBridge.position.set(0, 0.45, 0.58);
+    noseGroup.add(noseBridge);
+
+    // Nose tip (rounded ball)
+    const noseTipGeometry = new THREE.SphereGeometry(0.07, 24, 16);
+    noseMesh = new THREE.Mesh(noseTipGeometry, noseMaterial.clone());
+    noseMesh.position.set(0, 0.38, 0.62);
+    noseMesh.name = 'noseTip';
+    noseGroup.add(noseMesh);
+
+    // Nostrils (subtle)
+    const nostrilGeometry = new THREE.SphereGeometry(0.025, 12, 8);
+    const nostrilMaterial = createToonMaterial(
+        new THREE.Color(avatarState.skinColor).multiplyScalar(0.85).getHexString()
+    );
+
+    const leftNostril = new THREE.Mesh(nostrilGeometry, nostrilMaterial);
+    leftNostril.position.set(-0.035, 0.36, 0.63);
+    noseGroup.add(leftNostril);
+
+    const rightNostril = new THREE.Mesh(nostrilGeometry, nostrilMaterial.clone());
+    rightNostril.position.set(0.035, 0.36, 0.63);
+    noseGroup.add(rightNostril);
+
+    avatarGroup.add(noseGroup);
+}
+
+/**
+ * Create the mouth with expression capability
+ */
+function createMouth() {
+    mouthGroup = new THREE.Group();
+    mouthGroup.name = 'mouthGroup';
+    mouthGroup.position.set(0, 0.22, 0.55);
+
+    // Upper lip
+    const upperLipGeometry = new THREE.TorusGeometry(0.1, 0.025, 8, 24, Math.PI);
+    const lipMaterial = createToonMaterial('#d4887a', { roughness: 0.4 });
+
+    const upperLip = new THREE.Mesh(upperLipGeometry, lipMaterial);
+    upperLip.rotation.x = Math.PI;
+    upperLip.rotation.z = Math.PI;
+    upperLip.position.y = 0.02;
+    upperLip.scale.set(1, 0.8, 1);
+    upperLip.name = 'upperLip';
+    mouthGroup.add(upperLip);
+
+    // Lower lip (slightly fuller)
+    const lowerLipGeometry = new THREE.TorusGeometry(0.1, 0.03, 8, 24, Math.PI);
+    const lowerLip = new THREE.Mesh(lowerLipGeometry, lipMaterial.clone());
+    lowerLip.position.y = -0.02;
+    lowerLip.scale.set(1, 0.7, 1);
+    lowerLip.name = 'lowerLip';
+    mouthGroup.add(lowerLip);
+
+    // Mouth interior (for smile)
+    const mouthInteriorGeometry = new THREE.PlaneGeometry(0.15, 0.04);
+    const mouthInteriorMaterial = new THREE.MeshBasicMaterial({ color: 0x4a1515 });
+    const mouthInterior = new THREE.Mesh(mouthInteriorGeometry, mouthInteriorMaterial);
+    mouthInterior.position.z = -0.01;
+    mouthInterior.name = 'mouthInterior';
+    mouthGroup.add(mouthInterior);
+
+    avatarGroup.add(mouthGroup);
+}
+
+/**
+ * Create expressive eyebrows
+ */
+function createEyebrows() {
+    const eyebrowGeometry = new THREE.CapsuleGeometry(0.02, 0.12, 4, 8);
+    const eyebrowMaterial = createToonMaterial(avatarState.hairColor, { roughness: 0.9 });
+
+    // Left eyebrow
+    leftEyebrow = new THREE.Mesh(eyebrowGeometry, eyebrowMaterial);
+    leftEyebrow.position.set(-0.18, 0.78, 0.48);
+    leftEyebrow.rotation.z = 0.15;
+    leftEyebrow.name = 'leftEyebrow';
+    avatarGroup.add(leftEyebrow);
+
+    // Right eyebrow
+    rightEyebrow = new THREE.Mesh(eyebrowGeometry, eyebrowMaterial.clone());
+    rightEyebrow.position.set(0.18, 0.78, 0.48);
+    rightEyebrow.rotation.z = -0.15;
+    rightEyebrow.name = 'rightEyebrow';
+    avatarGroup.add(rightEyebrow);
+}
+
+/**
+ * Create cute rounded ears
+ */
+function createEars() {
+    const earGeometry = new THREE.SphereGeometry(0.1, 16, 12);
+    const earMaterial = createToonMaterial(avatarState.skinColor);
+
+    // Left ear
+    const leftEar = new THREE.Mesh(earGeometry, earMaterial);
+    leftEar.position.set(-0.62, 0.5, 0);
+    leftEar.scale.set(0.5, 1, 0.7);
+    leftEar.name = 'leftEar';
+    avatarGroup.add(leftEar);
+
+    // Right ear
+    const rightEar = new THREE.Mesh(earGeometry, earMaterial.clone());
+    rightEar.position.set(0.62, 0.5, 0);
+    rightEar.scale.set(0.5, 1, 0.7);
+    rightEar.name = 'rightEar';
+    avatarGroup.add(rightEar);
+
+    // Inner ear detail
+    const innerEarGeometry = new THREE.SphereGeometry(0.05, 12, 8);
+    const innerEarMaterial = createToonMaterial(
+        new THREE.Color(avatarState.skinColor).multiplyScalar(0.9).getHexString()
+    );
+
+    const leftInnerEar = new THREE.Mesh(innerEarGeometry, innerEarMaterial);
+    leftInnerEar.position.set(-0.58, 0.5, 0.02);
+    leftInnerEar.scale.set(0.6, 1, 0.5);
+    avatarGroup.add(leftInnerEar);
+
+    const rightInnerEar = new THREE.Mesh(innerEarGeometry, innerEarMaterial.clone());
+    rightInnerEar.position.set(0.58, 0.5, 0.02);
+    rightInnerEar.scale.set(0.6, 1, 0.5);
+    avatarGroup.add(rightInnerEar);
+}
+
+/**
+ * Create all hair style options
+ */
+function createAllHairStyles() {
+    hairMeshes = {
+        short: createShortHair(),
+        medium: createMediumHair(),
+        curly: createCurlyHair()
+    };
+
+    // Hide all hair initially
+    Object.values(hairMeshes).forEach(hair => {
+        hair.visible = false;
+        avatarGroup.add(hair);
+    });
+
+    // Show default hair
+    setHairStyle(avatarState.hairStyle);
+}
+
+/**
+ * Short, clean hairstyle
+ */
+function createShortHair() {
+    const hairGroup = new THREE.Group();
+    hairGroup.name = 'shortHair';
+
+    const hairMaterial = createToonMaterial(avatarState.hairColor, { roughness: 0.9 });
+
+    // Main hair cap
+    const mainHairGeometry = new THREE.SphereGeometry(0.68, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const mainHair = new THREE.Mesh(mainHairGeometry, hairMaterial);
+    mainHair.position.y = 0.58;
+    mainHair.scale.set(1, 1, 0.95);
+    hairGroup.add(mainHair);
+
+    // Side hair
+    const sideGeometry = new THREE.SphereGeometry(0.2, 16, 12);
+
+    const leftSide = new THREE.Mesh(sideGeometry, hairMaterial.clone());
+    leftSide.position.set(-0.55, 0.55, 0.1);
+    leftSide.scale.set(0.6, 0.9, 0.8);
+    hairGroup.add(leftSide);
+
+    const rightSide = new THREE.Mesh(sideGeometry, hairMaterial.clone());
+    rightSide.position.set(0.55, 0.55, 0.1);
+    rightSide.scale.set(0.6, 0.9, 0.8);
+    hairGroup.add(rightSide);
+
+    return hairGroup;
+}
+
+/**
+ * Medium wavy hairstyle
+ */
+function createMediumHair() {
+    const hairGroup = new THREE.Group();
+    hairGroup.name = 'mediumHair';
+
+    const hairMaterial = createToonMaterial(avatarState.hairColor, { roughness: 0.85 });
+
+    // Main hair volume
+    const mainHairGeometry = new THREE.SphereGeometry(0.72, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.6);
+    const mainHair = new THREE.Mesh(mainHairGeometry, hairMaterial);
+    mainHair.position.y = 0.56;
+    mainHair.scale.set(1.05, 1, 1);
+    hairGroup.add(mainHair);
+
+    // Wavy strands
+    for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const strandGeometry = new THREE.CapsuleGeometry(0.08, 0.25, 4, 8);
+        const strand = new THREE.Mesh(strandGeometry, hairMaterial.clone());
+
+        strand.position.x = Math.sin(angle) * 0.5;
+        strand.position.z = Math.cos(angle) * 0.45;
+        strand.position.y = 0.35;
+        strand.rotation.x = Math.PI * 0.15;
+        strand.rotation.z = -angle + Math.PI * 0.1;
+
+        hairGroup.add(strand);
+    }
+
+    // Fringe/bangs
+    const fringeGeometry = new THREE.SphereGeometry(0.3, 16, 12);
+    const fringe = new THREE.Mesh(fringeGeometry, hairMaterial.clone());
+    fringe.position.set(0, 0.75, 0.45);
+    fringe.scale.set(1.8, 0.4, 0.6);
+    hairGroup.add(fringe);
+
+    return hairGroup;
+}
+
+/**
+ * Curly, full hairstyle
+ */
+function createCurlyHair() {
+    const hairGroup = new THREE.Group();
+    hairGroup.name = 'curlyHair';
+
+    const hairMaterial = createToonMaterial(avatarState.hairColor, { roughness: 0.95 });
+
+    // Create curly effect with multiple spheres
+    const curlPositions = [];
+
+    // Top curls
+    for (let i = 0; i < 20; i++) {
+        const theta = Math.random() * Math.PI * 0.6;
+        const phi = Math.random() * Math.PI * 2;
+        const r = 0.7 + Math.random() * 0.15;
+
+        curlPositions.push({
+            x: r * Math.sin(theta) * Math.cos(phi),
+            y: 0.55 + r * Math.cos(theta) * 0.8,
+            z: r * Math.sin(theta) * Math.sin(phi) * 0.9,
+            scale: 0.08 + Math.random() * 0.06
+        });
+    }
+
+    // Side curls
+    for (let i = 0; i < 12; i++) {
+        const side = i < 6 ? -1 : 1;
+        curlPositions.push({
+            x: side * (0.55 + Math.random() * 0.15),
+            y: 0.4 + Math.random() * 0.4,
+            z: -0.1 + Math.random() * 0.3,
+            scale: 0.07 + Math.random() * 0.05
+        });
+    }
+
+    curlPositions.forEach(pos => {
+        const curlGeometry = new THREE.SphereGeometry(pos.scale, 12, 8);
+        const curl = new THREE.Mesh(curlGeometry, hairMaterial.clone());
+        curl.position.set(pos.x, pos.y, pos.z);
+        hairGroup.add(curl);
+    });
+
+    // Base hair cap
+    const baseGeometry = new THREE.SphereGeometry(0.68, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const baseHair = new THREE.Mesh(baseGeometry, hairMaterial.clone());
+    baseHair.position.y = 0.58;
+    hairGroup.add(baseHair);
+
+    return hairGroup;
+}
+
+/**
+ * Create accessories (glasses and hat)
+ */
+function createAccessories() {
+    // Glasses
+    glassesMesh = createGlasses();
+    glassesMesh.visible = false;
+    avatarGroup.add(glassesMesh);
+
+    // Hat
+    hatMesh = createHat();
+    hatMesh.visible = false;
+    avatarGroup.add(hatMesh);
+}
+
+/**
+ * Create stylish round glasses
+ */
+function createGlasses() {
+    const glassesGroup = new THREE.Group();
+    glassesGroup.name = 'glasses';
+
+    const frameMaterial = new THREE.MeshStandardMaterial({
+        color: 0x2c3e50,
+        roughness: 0.3,
+        metalness: 0.7
+    });
+
+    const lensMaterial = new THREE.MeshStandardMaterial({
+        color: 0x87CEEB,
+        transparent: true,
+        opacity: 0.3,
+        roughness: 0.1,
+        metalness: 0.1
+    });
+
+    // Left lens frame
+    const frameGeometry = new THREE.TorusGeometry(0.12, 0.015, 8, 32);
+    const leftFrame = new THREE.Mesh(frameGeometry, frameMaterial);
+    leftFrame.position.set(-0.18, 0.58, 0.6);
+    glassesGroup.add(leftFrame);
+
+    // Right lens frame
+    const rightFrame = new THREE.Mesh(frameGeometry, frameMaterial.clone());
+    rightFrame.position.set(0.18, 0.58, 0.6);
+    glassesGroup.add(rightFrame);
+
+    // Bridge
+    const bridgeGeometry = new THREE.CylinderGeometry(0.012, 0.012, 0.1, 8);
+    const bridge = new THREE.Mesh(bridgeGeometry, frameMaterial.clone());
+    bridge.rotation.z = Math.PI / 2;
+    bridge.position.set(0, 0.6, 0.62);
+    glassesGroup.add(bridge);
+
+    // Temple arms
+    const templeGeometry = new THREE.CylinderGeometry(0.01, 0.008, 0.5, 8);
+
+    const leftTemple = new THREE.Mesh(templeGeometry, frameMaterial.clone());
+    leftTemple.rotation.x = Math.PI / 2;
+    leftTemple.rotation.z = 0.2;
+    leftTemple.position.set(-0.3, 0.58, 0.35);
+    glassesGroup.add(leftTemple);
+
+    const rightTemple = new THREE.Mesh(templeGeometry, frameMaterial.clone());
+    rightTemple.rotation.x = Math.PI / 2;
+    rightTemple.rotation.z = -0.2;
+    rightTemple.position.set(0.3, 0.58, 0.35);
+    glassesGroup.add(rightTemple);
+
+    // Lenses
+    const lensGeometry = new THREE.CircleGeometry(0.11, 32);
+
+    const leftLens = new THREE.Mesh(lensGeometry, lensMaterial);
+    leftLens.position.set(-0.18, 0.58, 0.59);
+    glassesGroup.add(leftLens);
+
+    const rightLens = new THREE.Mesh(lensGeometry, lensMaterial.clone());
+    rightLens.position.set(0.18, 0.58, 0.59);
+    glassesGroup.add(rightLens);
+
+    return glassesGroup;
+}
+
+/**
+ * Create a cute beanie hat
+ */
+function createHat() {
+    const hatGroup = new THREE.Group();
+    hatGroup.name = 'hat';
+
+    const hatMaterial = createToonMaterial('#e74c3c', { roughness: 0.8 });
+
+    // Main beanie dome
+    const domeGeometry = new THREE.SphereGeometry(0.75, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.45);
+    const dome = new THREE.Mesh(domeGeometry, hatMaterial);
+    dome.position.y = 0.85;
+    dome.scale.set(1, 0.8, 0.95);
+    hatGroup.add(dome);
+
+    // Beanie rim/fold
+    const rimGeometry = new THREE.TorusGeometry(0.68, 0.06, 8, 32);
+    const rimMaterial = createToonMaterial('#c0392b', { roughness: 0.8 });
+    const rim = new THREE.Mesh(rimGeometry, rimMaterial);
+    rim.position.y = 0.82;
+    rim.rotation.x = Math.PI / 2;
+    hatGroup.add(rim);
+
+    // Pom pom on top
+    const pomGeometry = new THREE.SphereGeometry(0.12, 16, 12);
+    const pomMaterial = createToonMaterial('#f5f5f5', { roughness: 0.9 });
+    const pom = new THREE.Mesh(pomGeometry, pomMaterial);
+    pom.position.y = 1.3;
+    hatGroup.add(pom);
+
+    return hatGroup;
+}
+
+// ============================================
+// AVATAR UPDATE FUNCTIONS
+// ============================================
+
+/**
+ * Master function to update all avatar properties
+ */
+function updateAvatar() {
+    updateColors();
+    updateMorphTargets();
+    updateExpression();
+}
+
+/**
+ * Update all color-related properties
+ */
+function updateColors() {
+    const skinColor = new THREE.Color(avatarState.skinColor);
+    const hairColor = new THREE.Color(avatarState.hairColor);
+    const eyeColor = new THREE.Color(avatarState.eyeColor);
+
+    // Update skin-colored parts
+    avatarGroup.traverse(obj => {
+        if (obj.isMesh) {
+            if (['head', 'chin', 'neck', 'leftEar', 'rightEar', 'noseTip',
+                 'leftEyelid', 'rightEyelid'].includes(obj.name) ||
+                obj.name === '' && obj.parent && obj.parent.name === 'noseGroup') {
+                if (obj.material) {
+                    obj.material.color.copy(skinColor);
+                }
+            }
+        }
+    });
+
+    // Update hair color
+    Object.values(hairMeshes).forEach(hairGroup => {
+        hairGroup.traverse(obj => {
+            if (obj.isMesh && obj.material) {
+                obj.material.color.copy(hairColor);
+            }
+        });
+    });
+
+    // Update eyebrows
+    if (leftEyebrow && leftEyebrow.material) {
+        leftEyebrow.material.color.copy(hairColor);
+    }
+    if (rightEyebrow && rightEyebrow.material) {
+        rightEyebrow.material.color.copy(hairColor);
+    }
+
+    // Update eye color (irises)
+    avatarGroup.traverse(obj => {
+        if (obj.isMesh && (obj.name === 'leftIris' || obj.name === 'rightIris')) {
+            if (obj.material) {
+                obj.material.color.copy(eyeColor);
+            }
+        }
+    });
+}
+
+/**
+ * Update morph-target-like transformations
+ * Since we're using procedural geometry, we simulate morph targets with scale/position
+ */
+function updateMorphTargets() {
+    // Head size
+    const headScale = avatarState.headSize;
+    if (headMesh) {
+        headMesh.scale.set(headScale, headScale * 1.05, headScale * 0.95);
+    }
+
+    // Jaw width (affects chin)
+    avatarGroup.traverse(obj => {
+        if (obj.name === 'chin') {
+            const jawScale = 0.8 + avatarState.jawWidth * 0.4;
+            obj.scale.set(jawScale, 0.6, 0.8);
+        }
+    });
+
+    // Nose size
+    if (noseMesh) {
+        const noseScale = 0.7 + avatarState.noseSize * 0.6;
+        noseMesh.scale.set(noseScale, noseScale, noseScale);
+    }
+
+    // Eye scale
+    const eyeScale = 0.8 + avatarState.eyeScale * 0.4;
+    if (leftEye) leftEye.scale.set(eyeScale, eyeScale * 1.1, 0.6);
+    if (rightEye) rightEye.scale.set(eyeScale, eyeScale * 1.1, 0.6);
+
+    // Cheek puffiness (subtle head width adjustment)
+    if (headMesh) {
+        const cheekFactor = 1 + (avatarState.cheekPuff - 0.5) * 0.1;
+        headMesh.scale.x = avatarState.headSize * cheekFactor;
+    }
+}
+
+/**
+ * Update facial expression (smile, eyebrows)
+ */
+function updateExpression() {
+    // Smile - affects mouth curvature
+    if (mouthGroup) {
+        const smileAmount = avatarState.smile;
+
+        // Rotate mouth corners up for smile
+        mouthGroup.traverse(obj => {
+            if (obj.name === 'upperLip') {
+                obj.scale.x = 1 + smileAmount * 0.3;
+            }
+            if (obj.name === 'lowerLip') {
+                obj.scale.x = 1 + smileAmount * 0.2;
+                obj.position.y = -0.02 - smileAmount * 0.02;
+            }
+            if (obj.name === 'mouthInterior') {
+                obj.scale.y = 0.5 + smileAmount * 1.5;
+            }
+        });
+    }
+
+    // Mouth curvature width
+    if (mouthGroup) {
+        const curveScale = 0.8 + avatarState.mouthCurve * 0.4;
+        mouthGroup.scale.x = curveScale;
+    }
+
+    // Eyebrow raise
+    const browRaise = avatarState.eyebrowRaise;
+    if (leftEyebrow) {
+        leftEyebrow.position.y = 0.78 + browRaise * 0.08;
+        leftEyebrow.rotation.z = 0.15 - browRaise * 0.2;
+    }
+    if (rightEyebrow) {
+        rightEyebrow.position.y = 0.78 + browRaise * 0.08;
+        rightEyebrow.rotation.z = -0.15 + browRaise * 0.2;
+    }
+}
+
+/**
+ * Set the current hair style
+ */
+function setHairStyle(style) {
+    Object.entries(hairMeshes).forEach(([key, mesh]) => {
+        mesh.visible = (key === style);
+    });
+    currentHairMesh = hairMeshes[style] || null;
+    avatarState.hairStyle = style;
+}
+
+/**
+ * Set accessories visibility
+ */
+function setAccessory(type) {
+    avatarState.accessory = type;
+
+    glassesMesh.visible = (type === 'glasses' || type === 'both');
+    hatMesh.visible = (type === 'hat' || type === 'both');
+}
+
+// ============================================
+// UI EVENT HANDLERS
+// ============================================
+
+/**
+ * Setup all UI event listeners
+ */
+function setupEventListeners() {
+    // Sliders
+    const sliders = [
+        { id: 'headSize', prop: 'headSize' },
+        { id: 'jawWidth', prop: 'jawWidth' },
+        { id: 'noseSize', prop: 'noseSize' },
+        { id: 'eyeScale', prop: 'eyeScale' },
+        { id: 'mouthCurve', prop: 'mouthCurve' },
+        { id: 'cheekPuff', prop: 'cheekPuff' },
+        { id: 'smile', prop: 'smile' },
+        { id: 'eyebrowRaise', prop: 'eyebrowRaise' }
+    ];
+
+    sliders.forEach(({ id, prop }) => {
+        const slider = document.getElementById(id);
+        const valueDisplay = document.getElementById(`${id}-value`);
+
+        if (slider) {
+            slider.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                avatarState[prop] = value;
+                if (valueDisplay) valueDisplay.textContent = value.toFixed(2);
+                updateAvatar();
+            });
+        }
+    });
+
+    // Color pickers
+    const colorPickers = [
+        { id: 'skinColor', prop: 'skinColor' },
+        { id: 'hairColor', prop: 'hairColor' },
+        { id: 'eyeColor', prop: 'eyeColor' }
+    ];
+
+    colorPickers.forEach(({ id, prop }) => {
+        const picker = document.getElementById(id);
+        const hexDisplay = document.getElementById(`${id}-hex`);
+
+        if (picker) {
+            picker.addEventListener('input', (e) => {
+                avatarState[prop] = e.target.value;
+                if (hexDisplay) hexDisplay.textContent = e.target.value;
+                updateColors();
+            });
+        }
+    });
+
+    // Hair style selector
+    const hairStyleSelect = document.getElementById('hairStyle');
+    if (hairStyleSelect) {
+        hairStyleSelect.addEventListener('change', (e) => {
+            setHairStyle(e.target.value);
+        });
+    }
+
+    // Accessory toggles
+    const accessoryButtons = document.querySelectorAll('.toggle-btn[data-accessory]');
+    accessoryButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            accessoryButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            setAccessory(btn.dataset.accessory);
+        });
+    });
+
+    // Export button
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportToPNG);
+    }
+
+    // Randomize button
+    const randomizeBtn = document.getElementById('randomizeBtn');
+    if (randomizeBtn) {
+        randomizeBtn.addEventListener('click', randomizeAvatar);
+    }
+
+    // Window resize handler
+    window.addEventListener('resize', onWindowResize);
+}
+
+/**
+ * Handle window resize
+ */
+function onWindowResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+/**
+ * Export current view to PNG
+ */
+function exportToPNG() {
+    // Render one frame to ensure latest state
+    renderer.render(scene, camera);
+
+    // Get canvas data
+    const dataURL = renderer.domElement.toDataURL('image/png');
+
+    // Create download link
+    const link = document.createElement('a');
+    link.download = 'pixar-avatar.png';
+    link.href = dataURL;
+    link.click();
+}
+
+/**
+ * Randomize avatar settings
+ */
+function randomizeAvatar() {
+    // Random colors
+    const randomColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+
+    // Skin tones (realistic range)
+    const skinTones = ['#f5d0b0', '#e8b89a', '#d4a574', '#c49660', '#8d6346', '#5c4033', '#3d2b1f'];
+    avatarState.skinColor = skinTones[Math.floor(Math.random() * skinTones.length)];
+
+    // Hair colors
+    const hairColors = ['#1a1a1a', '#4a3728', '#8b4513', '#d4a574', '#ff6b35', '#c41e3a', '#4169e1', '#9932cc'];
+    avatarState.hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
+
+    // Eye colors
+    const eyeColors = ['#4a90c2', '#2e8b57', '#8b4513', '#4a4a4a', '#9932cc', '#20b2aa'];
+    avatarState.eyeColor = eyeColors[Math.floor(Math.random() * eyeColors.length)];
+
+    // Random morphs
+    avatarState.headSize = 0.9 + Math.random() * 0.3;
+    avatarState.jawWidth = Math.random();
+    avatarState.noseSize = Math.random();
+    avatarState.eyeScale = Math.random();
+    avatarState.mouthCurve = Math.random();
+    avatarState.cheekPuff = Math.random();
+    avatarState.smile = Math.random();
+    avatarState.eyebrowRaise = Math.random() * 0.5;
+
+    // Random hair style
+    const hairStyles = ['short', 'medium', 'curly', 'none'];
+    avatarState.hairStyle = hairStyles[Math.floor(Math.random() * hairStyles.length)];
+
+    // Random accessory
+    const accessories = ['none', 'glasses', 'hat', 'both'];
+    avatarState.accessory = accessories[Math.floor(Math.random() * accessories.length)];
+
+    // Update UI to reflect new values
+    updateUIFromState();
+
+    // Apply changes
+    setHairStyle(avatarState.hairStyle);
+    setAccessory(avatarState.accessory);
+    updateAvatar();
+}
+
+/**
+ * Update UI controls to match current state
+ */
+function updateUIFromState() {
+    // Update sliders
+    const sliderMappings = [
+        'headSize', 'jawWidth', 'noseSize', 'eyeScale',
+        'mouthCurve', 'cheekPuff', 'smile', 'eyebrowRaise'
+    ];
+
+    sliderMappings.forEach(id => {
+        const slider = document.getElementById(id);
+        const valueDisplay = document.getElementById(`${id}-value`);
+        if (slider) {
+            slider.value = avatarState[id];
+            if (valueDisplay) valueDisplay.textContent = avatarState[id].toFixed(2);
+        }
+    });
+
+    // Update color pickers
+    ['skinColor', 'hairColor', 'eyeColor'].forEach(id => {
+        const picker = document.getElementById(id);
+        const hexDisplay = document.getElementById(`${id}-hex`);
+        if (picker) {
+            picker.value = avatarState[id];
+            if (hexDisplay) hexDisplay.textContent = avatarState[id];
+        }
+    });
+
+    // Update hair style select
+    const hairSelect = document.getElementById('hairStyle');
+    if (hairSelect) hairSelect.value = avatarState.hairStyle;
+
+    // Update accessory buttons
+    document.querySelectorAll('.toggle-btn[data-accessory]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.accessory === avatarState.accessory);
+    });
+}
+
+/**
+ * Hide loading overlay
+ */
+function hideLoading() {
+    setTimeout(() => {
+        document.getElementById('loading').classList.add('hidden');
+    }, 500);
+}
+
+// ============================================
+// ANIMATION LOOP
+// ============================================
+
+/**
+ * Main animation loop
+ */
+function animate() {
+    requestAnimationFrame(animate);
+
+    // Update orbit controls
+    controls.update();
+
+    // Subtle idle animation - gentle breathing/floating
+    if (avatarGroup) {
+        const time = Date.now() * 0.001;
+        avatarGroup.position.y = -0.8 + Math.sin(time * 0.5) * 0.02;
+        avatarGroup.rotation.y = Math.sin(time * 0.3) * 0.05;
+    }
+
+    // Render scene
+    renderer.render(scene, camera);
+}
+
+// ============================================
+// START APPLICATION
+// ============================================
+
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+    </script>
+</body>
+</html>
